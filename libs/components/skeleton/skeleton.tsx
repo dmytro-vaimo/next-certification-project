@@ -1,5 +1,5 @@
-const Skeleton = ({ className }: { className?: string }) => {
-    return <div className={`bg-gray-200 ${className}`} />;
+const Skeleton = ({ className = "" }: { className?: string }) => {
+    return <div aria-hidden className={`animate-pulse rounded-md bg-zinc-200/70 ${className}`} />;
 };
 
 export default Skeleton;

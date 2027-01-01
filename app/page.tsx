@@ -1,28 +1,39 @@
-import { fetchArticles } from "@/libs/api-helpers/articles";
+import Link from "next/link";
 import { Suspense } from "react";
-import BreakingNewsBar from "@/libs/components/breaking-news-bar/breaking-news-bar";
-import ArticleCard from "@/libs/components/article-card/article-card";
+import { fetchArticles } from "@/libs/api-helpers/articles";
+import BreakingNewsBar, { BreakingNewsBarSkeleton } from "@/libs/components/breaking-news-bar/breaking-news-bar";
+import ArticleGrid from "@/libs/components/article-grid/article-grid";
+import Container from "@/libs/components/container/container";
 import Hero from "@/libs/components/hero/hero";
-import Skeleton from "@/libs/components/skeleton/skeleton";
+import SectionHeading from "@/libs/components/section-heading/section-heading";
 
 export default async function Home() {
-    const articles = await fetchArticles(6, true);
+    const articles = await fetchArticles({ limit: 6, featured: true });
 
     return (
-        <main className="flex flex-1 w-full flex-col">
-            <Suspense fallback={<Skeleton className="h-14" />}>
+        <main className="flex-1">
+            <Suspense fallback={<BreakingNewsBarSkeleton />}>
                 <BreakingNewsBar />
             </Suspense>
 
-            <Hero title="Welcome to Our News Site" subtitle="Stay updated with the latest news" />
+            <Hero />
 
-            {articles.length > 0 && (
-                <div className="grid grid-cols-3 gap-8">
-                    {articles.map((article) => (
-                        <ArticleCard article={article} key={article.id} />
-                    ))}
-                </div>
-            )}
+            <Container>
+                {articles.length > 0 && (
+                    <section id="featured" aria-labelledby="featured-heading" className="scroll-mt-20 py-12 sm:py-16">
+                        <SectionHeading
+                            id="featured-heading"
+                            title="Featured articles"
+                            action={
+                                <Link href="/search" className="text-sm font-medium text-zinc-600 hover:text-zinc-900">
+                                    View all articles →
+                                </Link>
+                            }
+                        />
+                        <ArticleGrid articles={articles} />
+                    </section>
+                )}
+            </Container>
         </main>
     );
 }

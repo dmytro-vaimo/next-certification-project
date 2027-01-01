@@ -1,15 +1,19 @@
 "use client";
 
-import { subscribe } from "@/libs/actions/subscription";
+import { useSubscription } from "@/libs/components/subscription-provider/subscription-provider";
+import { buttonStyles } from "@/libs/utils/button-styles";
 
 const SubscribeCTA = () => {
+    const { isPending, setSubscription } = useSubscription();
+
     return (
         <button
-            onClick={() => {
-                subscribe();
-            }}
+            onClick={() => setSubscription(true)}
+            disabled={isPending}
+            aria-busy={isPending}
+            className={`${buttonStyles.primary} h-11 px-6 text-base`}
         >
-            Subscribe
+            {isPending ? "Subscribing…" : "Subscribe to read"}
         </button>
     );
 };

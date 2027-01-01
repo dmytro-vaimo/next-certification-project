@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
-import { fetchArticleItem, fetchArticles } from "@/libs/api-helpers/articles";
-import ArticleItemWrapper from "@/libs/components/article-item/article-item.wrapper";
 import { Suspense } from "react";
+import { fetchArticleItem, fetchArticles, fetchTrendingArticles } from "@/libs/api-helpers/articles";
 import ArticleItem from "@/libs/components/article-item/article-item";
+import ArticleGrid, { ArticleGridSkeleton } from "@/libs/components/article-grid/article-grid";
+import Container from "@/libs/components/container/container";
+import SectionHeading from "@/libs/components/section-heading/section-heading";
 
 interface ArticlePageProps {
     params: Promise<{
@@ -13,25 +15,39 @@ interface ArticlePageProps {
 export async function generateStaticParams() {
     // Fetching the same articles as shown on the HP,
     // but could potentially get more
-    const articles = await fetchArticles(6, true);
+    const articles = await fetchArticles({ limit: 6, featured: true });
     return articles.map((article) => ({ article: article.slug }));
 }
+
+const TrendingArticles = async ({ articlesToExclude }: { articlesToExclude?: string[] }) => {
+    const trending = await fetchTrendingArticles(articlesToExclude);
+
+    if (!trending || !trending.length) return null;
+
+    return <ArticleGrid articles={trending.slice(0, 3)} />;
+};
 
 const ArticlePage = async ({ params }: ArticlePageProps) => {
     const { article } = await params;
 
     const articleItem = await fetchArticleItem(article);
-    console.log("articleItem", articleItem);
 
     if (!articleItem) {
         return notFound();
     }
 
     return (
-        <main className="flex flex-1 w-full flex-col">
-            <Suspense fallback={<ArticleItem article={articleItem} isUserSubscribed={false} />}>
-                <ArticleItemWrapper article={articleItem} />
-            </Suspense>
+        <main className="flex-1">
+            <Container>
+                <ArticleItem article={articleItem} />
+
+                <section aria-labelledby="trending-heading" className="border-t border-zinc-200 py-12 sm:py-16">
+                    <SectionHeading id="trending-heading" title="Trending now" description="What other readers are enjoying right now" />
+                    <Suspense fallback={<ArticleGridSkeleton count={3} />}>
+                        <TrendingArticles articlesToExclude={[articleItem.id]} />
+                    </Suspense>
+                </section>
+            </Container>
         </main>
     );
 };

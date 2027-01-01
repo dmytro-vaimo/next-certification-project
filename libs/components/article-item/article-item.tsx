@@ -1,31 +1,63 @@
-import { ArticleItem as TArticleItem } from "@/libs/api-helpers/articles/articles.types";
+import { Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ArticleItem as TArticleItem } from "@/libs/api-helpers/articles/articles.types";
 import { formatCategory, formatDate } from "@/libs/utils/format";
-import SubscribeCTA from "@/libs/components/subscribe-cta/subscribe-cta";
-import ArticleContent from "@/libs/components/article-content/article-content";
+import ArticleItemWrapper from "./article-item.wrapper";
+import { ArticleBodySkeleton } from "./article-item.skeleton";
 
-const ArticleItem = ({ article, isUserSubscribed }: { article: TArticleItem; isUserSubscribed: boolean }) => {
-    console.log("article", article);
+const getInitials = (name: string) =>
+    name
+        .split(" ")
+        .map((part) => part[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+
+const ArticleItem = ({ article }: { article: TArticleItem }) => {
     return (
-        <div className="flex flex-col items-center gap-4">
-            <p>{formatCategory(article.category)}</p>
-            <p>{formatDate(article.publishedAt)}</p>
-            <h1>{article.title}</h1>
-
-            <div className="relative aspect-[4/3] max-w-[800px] w-full">
-                <Image alt={article.title} src={article.image} fill className="object-cover" />
+        <article className="py-10 sm:py-16">
+            <div className="mx-auto max-w-3xl text-center">
+                <Link
+                    href={`/search?category=${article.category}`}
+                    className="text-sm font-semibold tracking-wider text-blue-600 uppercase hover:underline"
+                >
+                    {formatCategory(article.category)}
+                </Link>
+                <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-5xl">{article.title}</h1>
+                <div className="mt-6 flex items-center justify-center gap-3 text-sm text-zinc-600">
+                    <span
+                        aria-hidden
+                        className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white"
+                    >
+                        {getInitials(article.author.name)}
+                    </span>
+                    <span className="font-medium text-zinc-900">{article.author.name}</span>
+                    <span aria-hidden className="text-zinc-300">
+                        •
+                    </span>
+                    <time dateTime={article.publishedAt}>{formatDate(article.publishedAt)}</time>
+                </div>
             </div>
 
-            {isUserSubscribed ? (
-                <ArticleContent blocks={article.content} />
-            ) : (
-                <div>
-                    <p>{article.excerpt}</p>
-                    <p>Please sign in to view the content.</p>
-                    <SubscribeCTA />
-                </div>
-            )}
-        </div>
+            <div className="relative mx-auto mt-10 aspect-video max-w-5xl overflow-hidden rounded-2xl border border-zinc-200/70 bg-zinc-100 sm:mt-12">
+                <Image
+                    alt={article.title}
+                    src={article.image}
+                    fill
+                    loading="eager"
+                    fetchPriority="high"
+                    sizes="(min-width: 1024px) 1024px, 100vw"
+                    className="object-cover"
+                />
+            </div>
+
+            <div className="mx-auto mt-10 max-w-2xl sm:mt-14">
+                <Suspense fallback={<ArticleBodySkeleton />}>
+                    <ArticleItemWrapper article={article} />
+                </Suspense>
+            </div>
+        </article>
     );
 };
 

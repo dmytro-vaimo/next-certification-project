@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import Header from "../libs/components/header/header";
 import Footer from "../libs/components/footer/footer";
+import { SubscriptionProvider } from "@/libs/components/subscription-provider/subscription-provider";
 
-const geistSans = Geist({
-    variable: "--font-geist-sans",
+const inter = Inter({
+    variable: "--font-inter",
+    subsets: ["latin"],
+});
+
+const newsreader = Newsreader({
+    variable: "--font-newsreader",
     subsets: ["latin"],
 });
 
@@ -21,11 +27,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
-        <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-            <body className="min-h-full flex flex-col">
-                <Header />
-                {children}
-                <Footer />
+        <html lang="en" className={`${inter.variable} ${newsreader.variable} ${geistMono.variable} h-full antialiased`}>
+            <body className="flex min-h-full flex-col bg-white font-sans text-zinc-900">
+                <SubscriptionProvider>
+                    <Header />
+                    {children}
+                    <Footer />
+                </SubscriptionProvider>
             </body>
         </html>
     );

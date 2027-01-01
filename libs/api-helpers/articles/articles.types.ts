@@ -14,6 +14,19 @@ export interface ArticleItem {
     image: string;
 }
 
+export interface FetchArticlesOptions {
+    limit?: number;
+    featured?: boolean;
+    search?: string;
+    category?: string;
+}
+
+export interface CategoryItem {
+    slug: string;
+    name: string;
+    articleCount: number;
+}
+
 export interface BreakingNewsItem {
     id: string;
     headline: string;
