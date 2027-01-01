@@ -1,4 +1,5 @@
 import { cacheLife } from "next/cache";
+import { apiFetch } from "@/libs/api-helpers/api-fetch";
 import { ArticleItem, BreakingNewsItem, CategoryItem, FetchArticlesOptions } from "./articles.types";
 
 export const fetchArticles = async ({ limit = 6, featured, search, category }: FetchArticlesOptions = {}): Promise<ArticleItem[]> => {
@@ -15,7 +16,7 @@ export const fetchArticles = async ({ limit = 6, featured, search, category }: F
     if (search) params.set("search", search);
     if (category) params.set("category", category);
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/articles?${params.toString()}`);
+    const res = await apiFetch(`/api/articles?${params.toString()}`);
     const articles = await res.json();
     if (articles.success) return articles.data;
 
@@ -26,7 +27,7 @@ export const fetchCategories = async (): Promise<CategoryItem[]> => {
     "use cache";
     cacheLife({ revalidate: 60 });
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`);
+    const res = await apiFetch(`/api/categories`);
     const categories = await res.json();
 
     if (categories.success && categories.data) return categories.data;
@@ -38,7 +39,7 @@ export const fetchArticleItem = async (slug: string): Promise<ArticleItem | null
     "use cache";
     cacheLife({ revalidate: 60 });
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/articles/${slug}`);
+    const res = await apiFetch(`/api/articles/${slug}`);
     const article = await res.json();
 
     if (article.success && article.data) return article.data;
@@ -47,7 +48,7 @@ export const fetchArticleItem = async (slug: string): Promise<ArticleItem | null
 };
 
 export const fetchBreakingNews = async (): Promise<BreakingNewsItem | null> => {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/breaking-news`);
+    const res = await apiFetch(`/api/breaking-news`);
     const breakingNews = await res.json();
 
     if (breakingNews.success && breakingNews.data) return breakingNews.data;
@@ -56,8 +57,8 @@ export const fetchBreakingNews = async (): Promise<BreakingNewsItem | null> => {
 };
 
 export const fetchTrendingArticles = async (articlesToExclude: string[] = []): Promise<ArticleItem[]> => {
-    const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/articles/trending${articlesToExclude.length ? `?exclude=${articlesToExclude.join(",")}` : ""}`,
+    const res = await apiFetch(
+        `/api/articles/trending${articlesToExclude.length ? `?exclude=${articlesToExclude.join(",")}` : ""}`,
     );
     const trendingArticles = await res.json();
 
