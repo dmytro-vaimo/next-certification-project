@@ -25,7 +25,7 @@ export const fetchArticles = async ({ limit = 6, featured, search, category }: F
 
 export const fetchCategories = async (): Promise<CategoryItem[]> => {
     "use cache";
-    cacheLife({ revalidate: 60 });
+    cacheLife("hours");
 
     const res = await apiFetch(`/api/categories`);
     const categories = await res.json();
@@ -37,7 +37,7 @@ export const fetchCategories = async (): Promise<CategoryItem[]> => {
 
 export const fetchArticleItem = async (slug: string): Promise<ArticleItem | null> => {
     "use cache";
-    cacheLife({ revalidate: 60 });
+    cacheLife("hours");
 
     const res = await apiFetch(`/api/articles/${slug}`);
     const article = await res.json();

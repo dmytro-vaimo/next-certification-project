@@ -50,8 +50,8 @@ Every route is **partially prerendered (◐)**: a static shell is served immedia
 | Data | Fetcher | Caching | Where it renders |
 | --- | --- | --- | --- |
 | Featured articles | `fetchArticles({ featured })` | `use cache`, `cacheLife("hours")` | Static shell |
-| Article | `fetchArticleItem(slug)` | `use cache`, revalidate 60 s | Static shell (6 slugs via `generateStaticParams`, the rest via ISR after the first visit) |
-| Categories | `fetchCategories()` | `use cache`, revalidate 60 s | Static shell |
+| Article | `fetchArticleItem(slug)` | `use cache`, `cacheLife("hours")` | Static shell (6 slugs via `generateStaticParams`, the rest via ISR after the first visit) |
+| Categories | `fetchCategories()` | `use cache`, `cacheLife("hours")` | Static shell |
 | Search results | `fetchArticles({ search, category })` | `use cache`, `cacheLife("minutes")` | Request time (depends on `searchParams`) |
 | Breaking news, trending | `fetchBreakingNews`, `fetchTrendingArticles` | Not cached (intentionally dynamic) | Request time, streamed |
 | Subscription state | `cookies()` | n/a | Request time, streamed |
