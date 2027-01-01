@@ -1,3 +1,11 @@
+export type ContentBlock =
+    | { type: "paragraph"; text: string }
+    | { type: "heading"; level: 2 | 3; text: string }
+    | { type: "blockquote"; text: string }
+    | { type: "unordered-list"; items: string[] }
+    | { type: "ordered-list"; items: string[] }
+    | { type: "image"; src: string; alt: string; caption?: string };
+
 export interface ArticleItem {
     id: string;
     title: string;
@@ -6,7 +14,7 @@ export interface ArticleItem {
     category: string;
     publishedAt: string;
     featured: boolean;
-    content: any[];
+    content: ContentBlock[];
     author: {
         name: string;
         avatar: string;

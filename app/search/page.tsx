@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { fetchArticles, fetchCategories } from "@/libs/api-helpers/articles";
@@ -8,6 +9,7 @@ import SectionHeading from "@/libs/components/section-heading/section-heading";
 import Skeleton from "@/libs/components/skeleton/skeleton";
 import { buttonStyles } from "@/libs/utils/button-styles";
 import { formatCategory } from "@/libs/utils/format";
+import { baseOpenGraph } from "@/libs/utils/metadata";
 
 type SearchParams = PageProps<"/search">["searchParams"];
 
@@ -22,6 +24,30 @@ const ResultsSkeleton = () => (
         <ArticleGridSkeleton count={3} />
     </div>
 );
+
+export const generateMetadata = async ({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> => {
+    const params = await searchParams;
+    const query = getParam(params.q);
+    const category = getParam(params.category);
+    const categoryLabel = category ? formatCategory(category) : "";
+
+    const title = !query && !category ? "Search" : query ? `Results for "${query}"` : categoryLabel;
+    const description =
+        !query && !category
+            ? "Find stories by keyword or browse by category."
+            : `Search results${query ? ` for "${query}"` : ""}${categoryLabel ? ` in ${categoryLabel}` : ""}`;
+
+    return {
+        title,
+        description,
+        openGraph: {
+            ...baseOpenGraph,
+            title,
+            description,
+        },
+        robots: { index: false, follow: true },
+    };
+};
 
 const SearchResultsList = async ({ query, category }: { query: string; category: string }) => {
     const isSearching = Boolean(query || category);

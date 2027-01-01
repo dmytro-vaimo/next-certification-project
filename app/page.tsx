@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { fetchArticles } from "@/libs/api-helpers/articles";
@@ -6,6 +7,20 @@ import ArticleGrid from "@/libs/components/article-grid/article-grid";
 import Container from "@/libs/components/container/container";
 import Hero from "@/libs/components/hero/hero";
 import SectionHeading from "@/libs/components/section-heading/section-heading";
+import { SITE_DESCRIPTION, SITE_NAME, baseOpenGraph } from "@/libs/utils/metadata";
+
+const HOME_TITLE = `${SITE_NAME}: News and insights for the people building the web`;
+
+export const metadata: Metadata = {
+    title: { absolute: HOME_TITLE },
+    description: SITE_DESCRIPTION,
+    openGraph: {
+        ...baseOpenGraph,
+        title: HOME_TITLE,
+        description: SITE_DESCRIPTION,
+        url: "/",
+    },
+};
 
 export default async function Home() {
     const articles = await fetchArticles({ limit: 6, featured: true });
